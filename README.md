@@ -251,3 +251,15 @@ pm2 restart sistema-dsc
 
 ## 📄 Documentação relacionada
 - [GUIA_IMPLANTACAO_IFMA.md](GUIA_IMPLANTACAO_IFMA.md) — implantação em produção (PM2, Nginx, permissões).
+
+---
+
+## ⚖️ Licença
+
+Copyright (C) 2025 Instituto Federal de Educação, Ciência e Tecnologia do Maranhão (IFMA).
+
+Este programa é software livre: você pode redistribuí-lo e/ou modificá-lo sob os termos da **GNU Affero General Public License, versão 3**, publicada pela Free Software Foundation. O texto completo está em [LICENSE](LICENSE).
+
+Este programa é distribuído na esperança de que seja útil, mas **sem nenhuma garantia**, nem mesmo a garantia implícita de comerciabilidade ou de adequação a um propósito específico. Veja a licença para mais detalhes.
+
+> **Atenção (seção 13 da AGPL):** quem disponibilizar uma versão **modificada** deste sistema para usuários pela rede deve oferecer a esses usuários o código-fonte dessa versão.
