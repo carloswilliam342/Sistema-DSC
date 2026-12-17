@@ -52,8 +52,10 @@ export const registrarUsuario = async (req, res) => {
 
       const { nome, email, senha, tipoUsuario } = req.body; // Captura o tipo de usuário
 
-      // Whitelist de tipos permitidos no registro público para evitar auto-escalação de privilégio
-      const tiposPermitidosRegistro = ['pesquisador', 'usuario'];
+      // Whitelist de tipos permitidos no registro público para evitar auto-escalação de privilégio.
+      // Os valores precisam ser iguais aos do <select> em views/registro.handlebars
+      // e aos do ENUM tipoUsuario em models/User.js.
+      const tiposPermitidosRegistro = ['ESTUDANTE', 'PESQUISADOR'];
       if (!tiposPermitidosRegistro.includes(tipoUsuario)) {
         req.flash("error_msg", "Tipo de usuário inválido para registro.");
         return res.redirect(BASE_PATH + "/registro");
