@@ -102,26 +102,47 @@ describe("registrarUsuario", () => {
 
     // O upload roda um callback assíncrono não-aguardado; espera concluir.
     await vi.waitFor(() => expect(res.redirect).toHaveBeenCalledWith("/registro"));
+    // Garante que a recusa veio da checagem de e-mail, e não de outra validação anterior
+    expect(User.findOne).toHaveBeenCalledWith({ where: { email: "a@a.com" } });
     expect(User.create).not.toHaveBeenCalled();
   });
 
-  it("cria o usuário e redireciona para /login no caso feliz", async () => {
-    User.findOne.mockResolvedValue(null);
-    bcrypt.hash.mockResolvedValue("hash_da_senha");
-    User.create.mockResolvedValue({ id: 1 });
-    const req = criarReq({ nome: "Ana", email: "a@a.com", senha: "Senha@123", tipoUsuario: "pesquisador" });
-    const res = criarRes();
+  // Os valores são os mesmos que o <select> de views/registro.handlebars envia
+  // e os do ENUM tipoUsuario em models/User.js.
+  it.each(["ESTUDANTE", "PESQUISADOR"])(
+    "cria o usuário %s e redireciona para /login",
+    async (tipoUsuario) => {
+      User.findOne.mockResolvedValue(null);
+      bcrypt.hash.mockResolvedValue("hash_da_senha");
+      User.create.mockResolvedValue({ id: 1 });
+      const req = criarReq({ nome: "Ana", email: "a@a.com", senha: "Senha@123", tipoUsuario });
+      const res = criarRes();
 
-    await registrarUsuario(req, res);
+      await registrarUsuario(req, res);
 
-    await vi.waitFor(() =>
-      expect(User.create).toHaveBeenCalledWith(
-        expect.objectContaining({ email: "a@a.com", senha: "hash_da_senha" })
-      )
-    );
-    expect(bcrypt.hash).toHaveBeenCalledWith("Senha@123", 10);
-    expect(res.redirect).toHaveBeenCalledWith("/login");
-  });
+      await vi.waitFor(() =>
+        expect(User.create).toHaveBeenCalledWith(
+          expect.objectContaining({ email: "a@a.com", senha: "hash_da_senha", tipoUsuario })
+        )
+      );
+      expect(bcrypt.hash).toHaveBeenCalledWith("Senha@123", 10);
+      expect(res.redirect).toHaveBeenCalledWith("/login");
+    }
+  );
+
+  it.each(["ADMIN", "usuario", "pesquisador", undefined])(
+    "rejeita o tipo de usuário %s",
+    async (tipoUsuario) => {
+      const req = criarReq({ nome: "Ana", email: "a@a.com", senha: "Senha@123", tipoUsuario });
+      const res = criarRes();
+
+      await registrarUsuario(req, res);
+
+      await vi.waitFor(() => expect(res.redirect).toHaveBeenCalledWith("/registro"));
+      expect(req.flash).toHaveBeenCalledWith("error_msg", "Tipo de usuário inválido para registro.");
+      expect(User.create).not.toHaveBeenCalled();
+    }
+  );
 });
 
 describe("logout", () => {
